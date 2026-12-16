@@ -1,0 +1,4 @@
+seed.js
+*.json
+!manifest.webmanifest
+.DS_Store
