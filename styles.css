@@ -154,7 +154,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .hero-hello { font-size: var(--t-md); margin: 0; color: rgba(255, 255, 255, .92); }
 .hero-amount {
   font-family: var(--f-num); font-weight: 900; font-stretch: 150%; color: var(--amarillo);
-  font-size: clamp(2.4rem, 14cqi, 7rem); line-height: .9; letter-spacing: -.03em;
+  font-size: min(7rem, calc(100cqi / var(--len, 8) * 1.08)); line-height: .9; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums; margin: .4rem 0 1rem; white-space: nowrap;
 }
 .hero-amount .cur { font-size: .45em; vertical-align: .9em; margin-right: .06em; font-stretch: 100%; }
@@ -167,7 +167,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .band.is-inset { border-radius: 18px; overflow: hidden; margin-top: 1rem; }
 .band.is-inset .band-in { max-width: none; padding: 0 1.25rem; }
 .band.is-inset .hero { padding-bottom: 1.5rem; }
-.band.is-inset .hero-amount { font-size: clamp(2.2rem, 11cqi, 5rem); }
+.band.is-inset .hero-amount { font-size: min(5rem, calc(95cqi / var(--len, 8))); }
 
 /* ---------- Tarjeta de sellos ---------- */
 .libreta { position: relative; z-index: 1; margin-top: -4.25rem; }
@@ -208,7 +208,7 @@ button.cell:hover { background: color-mix(in srgb, var(--sello) 7%, transparent)
 .cell.is-missing::after { border: 2px dashed color-mix(in srgb, var(--mora) 50%, transparent); }
 .cell.is-stamped::after { display: none; }
 .cell-stamp {
-  position: absolute; inset: 10%; color: var(--c, var(--sello));
+  position: absolute; inset: 20% 8% 4%; color: var(--c, var(--sello));
   transform: rotate(var(--rot)); opacity: .92;
 }
 .ink-0 { --c: light-dark(#1F3FA8, #9DB0FF); }
@@ -274,8 +274,9 @@ a.ledger-desc:hover { text-decoration: underline; color: var(--sello); }
 .loan:has(.badge-mora) { border-left-color: var(--mora); }
 .loan:has(.badge-pagado) { border-left-color: var(--ok); }
 a.loan:hover { box-shadow: 5px 5px 0 var(--renglon); }
-.loan-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-.loan-who { font-family: var(--f-num); font-weight: 800; font-stretch: 120%; font-size: var(--t-md); margin: 0; }
+.loan-top { display: flex; justify-content: space-between; gap: .5rem 1rem; align-items: flex-start; }
+.loan-top .badge { flex-shrink: 0; }
+.loan-who { font-family: var(--f-num); font-weight: 800; font-stretch: 105%; font-size: var(--t-md); margin: 0; overflow-wrap: anywhere; }
 .loan-meta { color: var(--tinta-2); font-size: var(--t-sm); margin: .15rem 0 0; }
 .ticks { display: flex; gap: 5px; margin: 1rem 0 .75rem; }
 .tick { flex: 1; max-width: 64px; height: 12px; border: 2px solid var(--sello); border-radius: 99px; }

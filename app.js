@@ -390,7 +390,7 @@
     const hero = `
       <section class="hero" aria-labelledby="hero-h">
         <p class="hero-hello" id="hero-h">${asAdmin ? `Socio ${s.numero}, ${esc(s.nombre)}${s.activo ? '' : ' (retirado)'}` : `Hola, ${esc(firstName(s.nombre))}. Llevas ahorrado`}</p>
-        <p class="hero-amount" aria-label="${money(total)}"><span class="cur" aria-hidden="true">$</span><span aria-hidden="true" ${animate ? `data-count="${Math.round(total)}"` : ''}>${animate ? '0' : nf.format(Math.round(total))}</span></p>
+        <p class="hero-amount" aria-label="${money(total)}" style="--len:${(nf.format(Math.round(total)).length + 0.6).toFixed(1)}"><span class="cur" aria-hidden="true">$</span><span aria-hidden="true" ${animate ? `data-count="${Math.round(total)}"` : ''}>${animate ? '0' : nf.format(Math.round(total))}</span></p>
         <div class="hero-progress" role="img" aria-label="${sellados} de ${ps.length} meses con aporte">${ps.map(p => `<i class="${mine.some(a => a.periodo === p.key && a.valor > 0) ? 'on' : ''}"></i>`).join('')}</div>
         <p class="hero-note">${total > 0
           ? `${sellados} de ${ps.length} meses con sello, en ${plural(mine.length, 'aporte', 'aportes')}. ${asAdmin ? 'El ahorro' : 'Tu ahorro'} se entrega el <strong>${fDateLong(db.config.entrega)}</strong>.`
