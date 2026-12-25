@@ -145,6 +145,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .login-mark { animation: mece 3.2s ease-in-out 1 both; }
   @keyframes mece { 0% { transform: rotate(9deg); } 30% { transform: rotate(-6deg); } 55% { transform: rotate(3.5deg); } 78% { transform: rotate(-1.5deg); } 100% { transform: rotate(0); } }
 }
+.login-mark .f-cuerpo { fill: var(--rojo); stroke: #8E1424; stroke-dasharray: none; stroke-width: 1.5; }
+.login-mark .f-costilla { stroke: #8E1424; opacity: .5; }
+.login-mark .f-tapa { fill: #1B2A26; }
+.login-mark .f-asa { stroke: rgba(255, 255, 255, .55); }
+.login-mark .f-borla { stroke: var(--amarillo); }
+.login-mark svg { filter: drop-shadow(0 0 14px rgba(255, 110, 60, .55)); }
 .temporada {
   display: inline-block; margin: 0 0 .6rem; padding: .2rem .75rem; border-radius: 99px;
   background: rgba(255, 201, 60, .14); border: 1px solid rgba(255, 201, 60, .45); color: #FFE7A3;
