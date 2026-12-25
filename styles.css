@@ -417,6 +417,14 @@ dialog::backdrop { background: rgba(20, 44, 126, .45); }
 .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
 .dlg-head h2 { margin: 0; font-size: var(--t-md); }
 .dlg-note { color: var(--tinta-2); }
+.cuotas-wrap { max-height: 55dvh; overflow-y: auto; margin-bottom: 1rem; border: 1px solid var(--linea, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 10px; }
+.cuotas-tbl thead th { position: sticky; top: 0; z-index: 1; background: var(--papel); text-align: left; font-size: .85rem; padding: .5rem; }
+.cuotas-tbl th[scope=row] { text-align: left; font-weight: 600; padding: .35rem .5rem; display: flex; align-items: center; gap: .4rem; min-width: 9rem; }
+.cuotas-tbl td { padding: .3rem .4rem; }
+.cuotas-tbl td input { width: 100%; min-width: 5.5rem; min-height: 40px; padding: .3rem .5rem; }
+.cuotas-tbl td:last-child input { min-width: 4rem; }
+.cuotas-tbl .num-badge { min-width: 1.6rem; height: 1.6rem; font-size: .72rem; flex-shrink: 0; }
+.cuotas-tbl tr.inactive { opacity: .55; }
 @media (max-width: 560px) {
   dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 2px 0 0; max-height: 92dvh; box-shadow: none; }
   @media (prefers-reduced-motion: no-preference) {

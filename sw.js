@@ -1,6 +1,6 @@
 // Funciona sin internet: guarda la app la primera vez que se abre.
 // Los datos no pasan por aquí: Firebase guarda su propia copia en el teléfono.
-const CACHE = 'natillera-v4';
+const CACHE = 'natillera-v5';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'firebase.js', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const PROPIOS = url => url.origin === self.location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.href.startsWith('https://www.gstatic.com/firebasejs/');
 

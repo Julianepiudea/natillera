@@ -2,7 +2,7 @@
 window.NATILLERA_SEED = (() => {
   const nombres = ['Rosa Ángel', 'Hernán Pulgarín', 'Luz Dary Ceballos', 'Fabio Restrepo', 'Gloria Ospina', 'Wilson Arango',
     'Marta Lucía Giraldo', 'Óscar Henao', 'Beatriz Montoya', 'Jairo Cardona', 'Nelly Agudelo', 'Arley Zuluaga'];
-  const socios = nombres.map((nombre, i) => ({ id: 'd' + (i + 1), numero: i + 1, nombre, telefono: '', pin: String(i + 1).padStart(4, '0'), activo: true, intereses: 0 }));
+  const socios = nombres.map((nombre, i) => ({ id: 'd' + (i + 1), numero: i + 1, nombre, telefono: '', pin: String(i + 1).padStart(4, '0'), activo: true, intereses: 0, cuota: i % 4 === 1 ? 50000 : 0, tasa: i === 3 ? 3 : null }));
   const meses = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
   const aportes = [];
   socios.forEach((s, i) => meses.forEach((m, j) => {

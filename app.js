@@ -135,6 +135,9 @@
     }
     return toISO(d);
   }
+  const tieneValor = v => v !== undefined && v !== null && v !== '';
+  const cuotaDe = s => (s && Number(s.cuota)) || Number(db.config.cuotaMensual) || 0;
+  const tasaDe = s => (s && tieneValor(s.tasa)) ? Number(s.tasa) : Number(db.config.tasaSocio);
   const interesSugerido = (valor, tasa, n, per) => Math.round(valor * (tasa / 100) * (per === 'quincenal' ? n / 2 : n));
 
   function loan(p) {
@@ -360,7 +363,7 @@
 
     const card = ps.map((p, i) => {
       const v = sum(mine.filter(a => a.periodo === p.key), a => a.valor);
-      const meta = db.config.cuotaMensual;
+      const meta = cuotaDe(s);
       const past = p.key < cur;
       const cls = v > 0 ? (meta && v < meta ? 'is-stamped is-partial' : 'is-stamped') : past ? 'is-missing' : '';
       const rot = ((i * 37) % 17) - 8;
@@ -469,18 +472,20 @@
       </dl>
     </section>
 
-    ${condicionesHTML()}
+    ${condicionesHTML(s, asAdmin)}
     ${asAdmin ? '' : '<p class="foot">Los datos los registra la administración de la natillera.</p>'}
     </div>
     ${asAdmin ? '</div>' : '</main>'}`;
   }
 
-  function condicionesHTML() {
+  function condicionesHTML(s, asAdmin) {
     const c = db.config;
+    const cuota = cuotaDe(s);
     return `<section aria-labelledby="cond-h" class="conditions">
       <h2 id="cond-h">Condiciones</h2>
       <div class="cond-grid">
-        <div class="cond-num"><span class="big">${c.tasaSocio} %</span><span>interés mensual para socios</span></div>
+        ${s ? `<div class="cond-num"><span class="big">${cuota ? moneyShort(cuota) : 'Libre'}</span><span>${asAdmin ? 'su' : 'tu'} cuota mensual</span></div>` : ''}
+        <div class="cond-num"><span class="big">${s ? tasaDe(s) : c.tasaSocio} %</span><span>interés mensual si ${s ? (asAdmin ? 'pide' : 'pides') : 'un socio pide'} un préstamo</span></div>
         <div class="cond-num"><span class="big">${c.tasaParticular} %</span><span>interés mensual para particulares</span></div>
         <div class="cond-num"><span class="big">${c.plazoMax}</span><span>cuotas como máximo</span></div>
       </div>
@@ -620,13 +625,15 @@
   function viewSocios() {
     const socios = [...db.socios].sort((a, b) => a.numero - b.numero);
     return `
-    <div class="sec-head"><h1 class="page-h">Socios</h1><button class="btn btn-ink" data-act="edit-socio">Agregar socio</button></div>
+    <div class="sec-head"><h1 class="page-h">Socios</h1><div class="row-actions"><button class="btn btn-line" data-act="cuotas">Cuotas e intereses</button><button class="btn btn-ink" data-act="edit-socio">Agregar socio</button></div></div>
     <ul class="ledger socios">${socios.map(s => {
       const ps = db.prestamos.filter(p => (p.tipo === 'socio' && p.socioId === s.id) || p.codeudorId === s.id).filter(p => loan(p).estado !== 'pagado');
+      const cuota = cuotaDe(s);
+      const info = [cuota ? `Cuota ${moneyShort(cuota)}` : 'Cuota libre', `${tasaDe(s)} %`, ps.length ? plural(ps.length, 'préstamo activo', 'préstamos activos') : ''].filter(Boolean).join(', ');
       return `<li class="ledger-row ${s.activo ? '' : 'inactive'}">
         <span class="num-badge">${s.numero}</span>
         <a class="ledger-desc" href="#" data-go="socio/${s.id}">${esc(s.nombre)}${s.activo ? '' : ' (retirado)'}</a>
-        <span class="ledger-date">${ps.length ? plural(ps.length, 'préstamo activo', 'préstamos activos') : ''}</span>
+        <span class="ledger-date">${info}</span>
         <span class="ledger-amt">${money(totalSocio(s.id))}</span>
       </li>`;
     }).join('')}</ul>`;
@@ -737,10 +744,11 @@
         ${field('cicloInicio', 'Primer mes del ciclo', c.cicloInicio, 'month')}
         ${field('meses', 'Meses del ciclo', c.meses, 'number', 'min="1" max="24"')}
         ${field('entrega', 'Fecha de entrega del ahorro', c.entrega, 'date')}
-        ${field('cuotaMensual', 'Cuota mensual acordada (0 si es libre)', c.cuotaMensual, 'number', 'min="0" step="1000"')}
+        ${field('cuotaMensual', 'Cuota mensual general (0 si es libre)', c.cuotaMensual, 'number', 'min="0" step="1000"')}
+        <p class="fld-wide sec-note">Aplica a quien no tenga una cuota propia. La de cada socio se cambia en Socios → Cuotas e intereses.</p>
       </fieldset>
       <fieldset><legend>Préstamos</legend>
-        ${field('tasaSocio', 'Interés mensual para socios (%)', c.tasaSocio, 'number', 'min="0" step="0.1"')}
+        ${field('tasaSocio', 'Interés mensual general para socios (%)', c.tasaSocio, 'number', 'min="0" step="0.1"')}
         ${field('tasaParticular', 'Interés mensual para particulares (%)', c.tasaParticular, 'number', 'min="0" step="0.1"')}
         ${field('plazoMax', 'Cuotas máximas', c.plazoMax, 'number', 'min="1" max="24"')}
         <label class="fld fld-wide"><span>Condiciones que ven los socios (una por línea)</span><textarea name="condiciones" rows="8">${esc(c.condiciones.join('\n'))}</textarea></label>
@@ -806,7 +814,7 @@
         ${socioId ? `<input type="hidden" name="socioId" value="${socioId}">` : `<label class="fld fld-wide"><span>Socio</span><select name="socioId" required><option value="">Elige un socio</option>${socioOptions()}</select></label>`}
         <label class="fld"><span>Mes al que abona</span><select name="periodo">${ps.map(p => `<option value="${p.key}" ${p.key === periodo ? 'selected' : ''}>${esc(p.long)}</option>`).join('')}</select></label>
         ${field('fecha', 'Fecha en que pagó', todayISO(), 'date', 'required')}
-        ${field('valor', 'Valor', db.config.cuotaMensual || '', 'number', 'min="1" step="1" required inputmode="numeric"')}
+        ${field('valor', 'Valor', cuotaDe(socioId && socioById(socioId)) || '', 'number', 'min="1" step="1" required inputmode="numeric"')}
       </div>
       <div class="form-actions"><button type="button" class="btn btn-line" data-act="close">Cancelar</button><button class="btn btn-ink" type="submit">Guardar aporte</button></div>`, 'aporte');
   }
@@ -819,6 +827,8 @@
         ${field('numero', 'Número de socio', s.numero, 'number', 'min="1" required')}
         ${field('telefono', 'Celular', s.telefono, 'tel')}
         ${mode === 'local' ? field('pin', 'Clave para ver su ahorro', s.pin || String(s.numero).padStart(4, '0'), 'text', 'inputmode="numeric" minlength="4" required') : ''}
+        ${field('cuota', `Cuota mensual (vacío: la general${db.config.cuotaMensual ? `, ${money(db.config.cuotaMensual)}` : ', libre'})`, s.cuota || '', 'number', 'min="0" step="1000" inputmode="numeric"')}
+        ${field('tasa', `Interés mensual de sus préstamos, % (vacío: ${db.config.tasaSocio} %)`, tieneValor(s.tasa) ? s.tasa : '', 'number', 'min="0" step="0.1"')}
         ${field('intereses', 'Intereses que le corresponden al cierre', s.intereses || 0, 'number', 'min="0" step="1"')}
         <label class="chk"><input type="checkbox" name="activo" ${s.activo ? 'checked' : ''}> Sigue activo en la natillera</label>
       </div>
@@ -829,13 +839,29 @@
       </div>`, 'socio', { id: id || '' });
   }
 
+  function dlgCuotas() {
+    const c = db.config;
+    const socios = [...db.socios].sort((a, b) => a.numero - b.numero);
+    openDialog('Cuotas e intereses', `
+      <p class="dlg-note">Deja la casilla vacía para usar la general: cuota ${c.cuotaMensual ? money(c.cuotaMensual) : 'libre'} e interés del ${c.tasaSocio} %. El interés nuevo se usa en los préstamos que se creen desde ahora; los que ya existen se cambian desde cada préstamo.</p>
+      <div class="table-wrap cuotas-wrap"><table class="cuotas-tbl">
+        <thead><tr><th scope="col">Socio</th><th scope="col">Cuota mensual</th><th scope="col">Interés %</th></tr></thead>
+        <tbody>${socios.map(s => `<tr class="${s.activo ? '' : 'inactive'}">
+          <th scope="row"><span class="num-badge">${s.numero}</span>${esc(s.nombre)}</th>
+          <td><input name="cuota-${s.id}" type="number" min="0" step="1000" inputmode="numeric" value="${s.cuota || ''}" placeholder="${c.cuotaMensual || 'Libre'}" aria-label="Cuota mensual de ${esc(s.nombre)}"></td>
+          <td><input name="tasa-${s.id}" type="number" min="0" step="0.1" inputmode="decimal" value="${tieneValor(s.tasa) ? s.tasa : ''}" placeholder="${c.tasaSocio}" aria-label="Interés de ${esc(s.nombre)}"></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+      <div class="form-actions"><button type="button" class="btn btn-line" data-act="close">Cancelar</button><button class="btn btn-ink" type="submit">Guardar cambios</button></div>`, 'cuotas');
+  }
+
   function dlgPrestamo(id) {
     const c = db.config;
     const p = id ? db.prestamos.find(x => x.id === id) : { tipo: 'particular', prestatario: '', socioId: '', codeudorId: '', fecha: todayISO(), primeraCuota: addPeriod(todayISO(), 1, 'mensual'), valor: '', tasa: c.tasaParticular, nCuotas: 1, periodicidad: 'mensual', interesTotal: '', nota: '' };
     openDialog(id ? 'Editar préstamo' : 'Nuevo préstamo', `
       <div class="form-grid" data-loan-form>
         <fieldset class="fld-wide seg"><legend>¿A quién se presta?</legend>
-          <label><input type="radio" name="tipo" value="socio" ${p.tipo === 'socio' ? 'checked' : ''}> A un socio (${c.tasaSocio} %)</label>
+          <label><input type="radio" name="tipo" value="socio" ${p.tipo === 'socio' ? 'checked' : ''}> A un socio (el interés de cada socio)</label>
           <label><input type="radio" name="tipo" value="particular" ${p.tipo === 'particular' ? 'checked' : ''}> A un particular (${c.tasaParticular} %)</label>
         </fieldset>
         <label class="fld" data-show="socio"><span>Socio que recibe el préstamo</span><select name="socioId"><option value="">Elige un socio</option>${socioOptions(p.socioId)}</select></label>
@@ -865,14 +891,14 @@
     const c = db.config;
     const tipo = f.tipo.value;
     f.querySelectorAll('[data-show]').forEach(el => { el.hidden = el.dataset.show !== tipo; });
-    if (changed === 'tipo') f.tasa.value = tipo === 'socio' ? c.tasaSocio : c.tasaParticular;
+    if (changed === 'tipo' || (changed === 'socioId' && tipo === 'socio')) f.tasa.value = tipo === 'socio' ? tasaDe(socioById(f.socioId.value)) : c.tasaParticular;
     if (changed === 'interesTotal') f.dataset.interesManual = '1';
-    else if (changed && ['valor', 'tasa', 'nCuotas', 'periodicidad', 'tipo'].includes(changed)) f.dataset.interesManual = '';
+    else if (changed && ['valor', 'tasa', 'nCuotas', 'periodicidad', 'tipo', 'socioId'].includes(changed)) f.dataset.interesManual = '';
     const valor = Number(f.valor.value) || 0, n = Number(f.nCuotas.value) || 1;
     if (!f.dataset.interesManual) f.interesTotal.value = valor ? interesSugerido(valor, Number(f.tasa.value) || 0, n, f.periodicidad.value) : '';
     if ((changed === 'fecha' || changed === 'periodicidad') && f.fecha.value) f.primeraCuota.value = f.periodicidad.value === 'quincenal' ? addPeriod(f.fecha.value, 1, 'quincenal') : addPeriod(f.fecha.value, 1, 'mensual');
     const total = valor + (Number(f.interesTotal.value) || 0);
-    f.querySelector('[data-calc]').textContent = valor ? `Total a pagar ${money(total)} en ${plural(n, 'cuota', 'cuotas')} de unos ${money(Math.ceil(total / n / 100) * 100)}. El interés se calcula como ${f.tasa.value} % del valor prestado por cada mes de plazo; puedes cambiarlo a mano.` : '';
+    f.querySelector('[data-calc]').textContent = valor ? `Total a pagar ${money(total)} en ${plural(n, 'cuota', 'cuotas')} de unos ${money(Math.ceil(total / n / 100) * 100)}. El interés se calcula como ${f.tasa.value} % del valor prestado por cada mes de plazo; puedes cambiar el porcentaje o el interés total a mano.` : '';
   }
 
   function dlgPago(id) {
@@ -1007,7 +1033,8 @@
       const numero = Number(f.numero.value);
       const err = f.querySelector('.form-error');
       if (db.socios.some(s => s.numero === numero && s.id !== id)) { err.textContent = `El número ${numero} ya lo tiene ${socioName(db.socios.find(s => s.numero === numero).id)}.`; return; }
-      const data = { nombre: f.nombre.value.trim(), numero, telefono: f.telefono.value.trim(), intereses: Number(f.intereses.value) || 0, activo: f.activo.checked };
+      const data = { nombre: f.nombre.value.trim(), numero, telefono: f.telefono.value.trim(), intereses: Number(f.intereses.value) || 0, activo: f.activo.checked,
+        cuota: Number(f.cuota.value) || 0, tasa: f.tasa.value.trim() === '' ? null : Number(f.tasa.value) };
       if (f.pin) data.pin = f.pin.value.trim();
       const base = id ? socioById(id) : { id: uid('s'), ...(mode === 'local' ? { pin: String(numero).padStart(4, '0') } : {}) };
       put('socios', { ...base, ...data });
@@ -1075,6 +1102,16 @@
       db.config = c; putConfig();
       document.activeElement?.blur(); route(); toast('Ajustes guardados.');
     },
+    cuotas(f) {
+      let n = 0;
+      db.socios.forEach(s => {
+        const cv = f.elements[`cuota-${s.id}`]?.value.trim() ?? '';
+        const tv = f.elements[`tasa-${s.id}`]?.value.trim() ?? '';
+        const cuota = Number(cv) || 0, tasa = tv === '' ? null : Number(tv);
+        if (cuota !== (Number(s.cuota) || 0) || tasa !== (tieneValor(s.tasa) ? Number(s.tasa) : null)) { put('socios', { ...s, cuota, tasa }); n++; }
+      });
+      closeDialog(); route(); toast(n ? `Guardado: ${plural(n, 'socio actualizado', 'socios actualizados')}.` : 'No había cambios.');
+    },
     confirm() { const fn = pendingConfirm; pendingConfirm = null; closeDialog(); fn?.(); }
   };
 
@@ -1088,6 +1125,7 @@
   document.addEventListener('input', e => {
     const f = e.target.closest('form');
     if (f && f.querySelector('[data-loan-form]')) syncLoanForm(f, e.target.name);
+    if (f && f.dataset.form === 'aporte' && e.target.name === 'socioId' && f.valor) f.valor.value = cuotaDe(socioById(e.target.value)) || '';
   });
 
   /* ---------- Acciones ---------- */
@@ -1118,6 +1156,7 @@
       });
     },
     'edit-socio'(el) { dlgSocio(el.dataset.id); },
+    cuotas() { dlgCuotas(); },
     'del-socio'(el) {
       const id = el.dataset.id;
       const s = socioById(id);
@@ -1176,8 +1215,8 @@
     },
     'export-csv'() {
       const ps = periods();
-      const head = ['Número', 'Socio', ...ps.map(p => p.long), 'Total'];
-      const lines = [...db.socios].sort((a, b) => a.numero - b.numero).map(s => [s.numero, s.nombre,
+      const head = ['Número', 'Socio', 'Cuota mensual', 'Interés %', ...ps.map(p => p.long), 'Total'];
+      const lines = [...db.socios].sort((a, b) => a.numero - b.numero).map(s => [s.numero, s.nombre, cuotaDe(s), tasaDe(s),
         ...ps.map(p => sum(db.aportes.filter(a => a.socioId === s.id && a.periodo === p.key), a => a.valor)), totalSocio(s.id)]);
       const csv = [head, ...lines].map(r => r.map(v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n');
       download(`natillera-planilla-${todayISO()}.csv`, '\ufeff' + csv, 'text/csv');
