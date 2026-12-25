@@ -5,8 +5,7 @@
   'use strict';
 
   /* ---------- Datos ---------- */
-  const DEMO = new URLSearchParams(location.search).has('demo');
-  const KEY = DEMO ? 'natillera.demo.v1' : 'natillera.datos.v1';
+  const KEY = 'natillera.datos.v1';
   const SESSION = 'natillera.sesion.v1';
   const COLLS = ['socios', 'aportes', 'prestamos', 'actividades'];
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -1367,7 +1366,7 @@
   function startWithoutFirebase() {
     if (window.NATILLERA_SEED || safeLS.get(KEY)) return startLocal();
     const sc = document.createElement('script');
-    sc.src = DEMO ? 'demo.js' : 'seed.js';
+    sc.src = 'seed.js';
     sc.onload = startLocal;
     sc.onerror = () => { mode = 'setup'; route(); };
     document.head.append(sc);
@@ -1379,7 +1378,7 @@
 
   route();
   const cfg = window.NATILLERA_FIREBASE;
-  if (cfg?.apiKey && cfg?.projectId && !DEMO) {
+  if (cfg?.apiKey && cfg?.projectId) {
     import('./firebase.js').then(m => m.connect(cfg)).then(startRemote).catch(e => { console.error(e); mode = 'error'; route(); });
   } else {
     startWithoutFirebase();

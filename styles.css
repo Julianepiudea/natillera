@@ -398,10 +398,11 @@ tfoot th, tfoot td { border-top: 2px solid var(--tinta); border-bottom: 0; font-
 
 /* ---------- Condiciones ---------- */
 .conditions { margin-top: 3rem; }
-.cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 14px; overflow: hidden; background: var(--azul); color: var(--blanco); }
+.cond-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1px; border-radius: 14px; overflow: hidden; background: rgba(255, 255, 255, .16); color: var(--blanco); border: 1px solid var(--azul); }
+.cond-num { background: var(--azul); }
 .cond-num { padding: 1rem .9rem; display: flex; flex-direction: column; gap: .2rem; font-size: var(--t-sm); color: rgba(255, 255, 255, .85); }
-.cond-num + .cond-num { border-left: 1px solid rgba(255, 255, 255, .2); }
-.cond-num .big { font-family: var(--f-num); font-weight: 900; font-stretch: 60%; font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; color: var(--amarillo); }
+
+.cond-num .big { font-family: var(--f-num); font-weight: 900; font-stretch: 60%; font-size: clamp(2.2rem, 9vw, 3.2rem); line-height: 1; color: var(--amarillo); text-shadow: 0 0 18px rgba(255, 201, 60, .35); white-space: nowrap; }
 .cond-list { padding-left: 1.2rem; margin: 1.25rem 0 0; max-width: 62ch; }
 .cond-list li { margin-bottom: .4rem; }
 .cond-list li::marker { color: var(--rojo); }

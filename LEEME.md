@@ -4,7 +4,6 @@ Una app web para llevar el ahorro de la natillera. Cada socio ve su tarjeta de s
 
 - **Página:** GitHub Pages sirve los archivos de este repositorio.
 - **Datos:** viven en Firebase (Firestore), no en este repositorio. Aquí no hay nombres ni montos de los socios.
-- **Demostración:** abre la página con `?demo` al final para verla con datos inventados.
 
 ## Conectar la base de datos (una sola vez)
 
@@ -40,4 +39,3 @@ Crea su usuario en *Authentication*. Luego crea un documento en `admins` cuyo ID
 | `firebase-config.js` | Los datos del proyecto de Firebase |
 | `firestore.rules` | Quién puede leer y escribir |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación en el teléfono y uso sin internet |
-| `demo.js` | Los datos inventados de la demostración |
