@@ -425,6 +425,7 @@ dialog::backdrop { background: rgba(20, 44, 126, .45); }
 .cuotas-tbl td:last-child input { min-width: 4rem; }
 .cuotas-tbl .num-badge { min-width: 1.6rem; height: 1.6rem; font-size: .72rem; flex-shrink: 0; }
 .cuotas-tbl tr.inactive { opacity: .55; }
+.cuotas-tbl input::placeholder { color: var(--tinta-2); opacity: .45; font-style: italic; }
 @media (max-width: 560px) {
   dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 2px 0 0; max-height: 92dvh; box-shadow: none; }
   @media (prefers-reduced-motion: no-preference) {
