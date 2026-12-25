@@ -478,7 +478,7 @@
         </div>
         <div class="stamp-card ${animate ? 'animate' : ''}" role="list">${card}</div>
       </div>
-      <p class="legend"><span class="lg lg-ok"></span> Farol prendido: mes pagado <span class="lg lg-miss"></span> Apagado: mes pasado sin aporte</p>
+      <p class="legend"><span class="lg-item"><span class="lg lg-ok"></span> Farol prendido: mes pagado</span> <span class="lg-item"><span class="lg lg-miss"></span> Apagado: mes pasado sin aporte</span></p>
     </section>
 
     <section aria-labelledby="mov-h">
