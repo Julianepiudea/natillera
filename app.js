@@ -226,7 +226,7 @@
     }
     renderPending = false;
     app.innerHTML = (offline && mode === 'remote' ? '<p class="offline" role="status">Sin conexión: ves los últimos datos guardados en este teléfono.</p>' : '')
-      + (DEMO ? '<p class="offline">Demostración con datos inventados. Clave de administración: 1234. <a href="./">Salir</a></p>' : '') + html;
+      + html;
     countUp();
   }
 
@@ -245,11 +245,52 @@
     requestAnimationFrame(step);
   }
 
-  /* ---------- Franja de chiva ---------- */
+  /* ---------- Noche de alumbrado ---------- */
+  // Cuerda de bombillos que cuelga en curvas de lado a lado, como los alumbrados de diciembre.
+  function alumbrado(tramos = 3, porTramo = 6) {
+    let wire = '', bulbs = '', k = 0;
+    for (let t = 0; t < tramos; t++) {
+      const x0 = t / tramos * 100, x1 = (t + 1) / tramos * 100;
+      wire += `M${x0} 3 Q${(x0 + x1) / 2} 43 ${x1} 3 `;
+      for (let j = 1; j <= porTramo; j++) {
+        const u = j / (porTramo + 1);
+        const x = x0 + (x1 - x0) * u, y = 3 + 40 * u * (1 - u);
+        bulbs += `<i class="bulb c-${k % 6}" style="left:${x.toFixed(2)}%; top:${y.toFixed(1)}px; --d:${(k * 0.37 % 2.6).toFixed(2)}s"></i>`;
+        k++;
+      }
+    }
+    return `<div class="alumbrado" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${wire}"/></svg>${bulbs}</div>`;
+  }
+  const luces = alumbrado();
+  const lucesCortas = alumbrado(2, 6);
   const trim = '<div class="trim" aria-hidden="true"></div>';
+
+  // Lo que está pasando en el diciembre colombiano; el resto del año, cuánto falta para la entrega.
+  function temporada() {
+    const hoy = new Date(), m = hoy.getMonth() + 1, d = hoy.getDate();
+    if (m === 12 && d === 7) return 'Hoy es la noche de velitas.';
+    if (m === 12 && d === 8) return 'Día de las velitas y de la Inmaculada.';
+    if (m === 12 && d >= 16 && d <= 23) return `Hoy va el día ${d - 15} de la novena de aguinaldos.`;
+    if (m === 12 && d === 24) return 'Nochebuena: último día de la novena.';
+    if (m === 12 && d === 25) return '¡Feliz Navidad!';
+    if (m === 12 && d === 31) return '¡Feliz año nuevo para toda la natillera!';
+    if (m === 1 && d === 1) return '¡Feliz año nuevo!';
+    const ent = db.config.entrega ? new Date(db.config.entrega + 'T12:00:00') : null;
+    if (ent) {
+      const dias = Math.ceil((ent - hoy) / 864e5);
+      if (dias > 1) return `Faltan ${nf.format(dias)} días para la entrega del ahorro.`;
+      if (dias === 1) return 'Mañana es la entrega del ahorro.';
+      if (dias === 0) return 'Hoy es la entrega del ahorro.';
+    }
+    if (m === 12) return 'Diciembre: tiempo de natilla y buñuelos.';
+    return '';
+  }
+
   function bandIntro(lede, after) {
-    return `<header class="band login-band"><div class="band-in">
-        <div class="login-mark" aria-hidden="true">${stampSVG('N', 'natillera')}</div>
+    const tmp = temporada();
+    return `<header class="band login-band">${luces}<div class="band-in">
+        <div class="login-mark" aria-hidden="true">${farolSVG(true)}</div>
+        ${tmp ? `<p class="temporada">${tmp}</p>` : ''}
         <h1 class="login-title">${esc(db.config.nombre)}</h1>
         <p class="login-lede">${lede}</p>
       </div>${trim}</header>${after}`;
@@ -267,7 +308,6 @@
           <li>Pega las reglas de <code>firestore.rules</code> en Firestore, pestaña Reglas.</li>
         </ol>
         <p class="sec-note">El paso a paso completo está en el archivo LEEME.md del repositorio.</p>
-        <a class="btn btn-ink" href="?demo">Ver una demostración con datos inventados</a>
       </section>
     </main>`);
   }
@@ -290,7 +330,7 @@
   function viewLogin(admin = false) {
     const opts = db.socios.filter(s => s.activo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
       .map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('');
-    const lede = 'Tu ahorro, tus préstamos y las condiciones del grupo, al día.';
+    const lede = 'Lo que ahorramos en el año, para el diciembre. Tu ahorro, tus préstamos y las condiciones del grupo, al día.';
     if (mode === 'remote') return bandIntro(lede, `
     <main id="main" class="login">
       ${admin ? `
@@ -339,14 +379,17 @@
     </main>`);
   }
 
-  /* ---------- Sello ---------- */
-  function stampSVG(top, bottom) {
-    return `<svg viewBox="0 0 100 100" class="stamp-svg" aria-hidden="true">
-      <defs><path id="arcT" d="M 18 50 A 32 32 0 0 1 82 50"/><path id="arcB" d="M 14 50 A 36 36 0 0 0 86 50"/></defs>
-      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
-      <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      <text class="stamp-arc"><textPath href="#arcB" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
-      <text x="50" y="62" text-anchor="middle" class="stamp-big">${esc(top)}</text>
+  /* ---------- Farol de velitas ---------- */
+  function farolSVG(prendido) {
+    return `<svg viewBox="0 0 60 84" class="farol-svg" aria-hidden="true">
+      <path class="f-asa" d="M22 12 Q30 1 38 12"/>
+      <rect class="f-tapa" x="19" y="11" width="22" height="6" rx="2"/>
+      <path class="f-cuerpo" d="M16 17 H44 Q50 40 44 63 H16 Q10 40 16 17 Z"/>
+      <path class="f-costilla" d="M23 17 Q20 40 23 63 M30 17 V63 M37 17 Q40 40 37 63"/>
+      ${prendido ? `<ellipse class="f-luz" cx="30" cy="42" rx="11" ry="15"/><ellipse class="f-luz2" cx="30" cy="43" rx="6" ry="9"/>
+      <path class="f-llama" d="M30 33 Q35 41 30 47 Q25 41 30 33 Z"/>` : ''}
+      <rect class="f-tapa" x="19" y="63" width="22" height="6" rx="2"/>
+      <path class="f-borla" d="M30 69 V78"/>
     </svg>`;
   }
 
@@ -366,12 +409,13 @@
       const meta = cuotaDe(s);
       const past = p.key < cur;
       const cls = v > 0 ? (meta && v < meta ? 'is-stamped is-partial' : 'is-stamped') : past ? 'is-missing' : '';
-      const rot = ((i * 37) % 17) - 8;
+      const rot = ((i * 37) % 9) - 4;
       const label = v > 0 ? `${p.long}: ${money(v)}${meta && v < meta ? ', abono parcial' : ''}` : past ? `${p.long}: sin aporte` : `${p.long}: por pagar`;
       const tag = asAdmin ? 'button' : 'div';
       return `<${tag} class="cell ${cls} ink-${i % 3} ${p.key === cur ? 'is-now' : ''}" ${asAdmin ? `type="button" data-act="aporte-cell" data-socio="${id}" data-periodo="${p.key}"` : 'role="listitem"'} aria-label="${esc(label)}" style="--rot:${rot}deg; --i:${i}">
         <span class="cell-month">${esc(p.short)}</span>
-        ${v > 0 ? `<span class="cell-stamp">${stampSVG(moneyShort(v).replace('$', ''), 'aporte')}</span>` : ''}
+        <span class="cell-stamp">${farolSVG(v > 0)}</span>
+        ${v > 0 ? `<span class="cell-amt">${esc(moneyShort(v))}</span>` : ''}
       </${tag}>`;
     }).join('');
 
@@ -392,12 +436,13 @@
     const sellados = ps.filter(p => mine.some(a => a.periodo === p.key && a.valor > 0)).length;
     const hero = `
       <section class="hero" aria-labelledby="hero-h">
+        ${!asAdmin && temporada() ? `<p class="temporada">${temporada()}</p>` : ''}
         <p class="hero-hello" id="hero-h">${asAdmin ? `Socio ${s.numero}, ${esc(s.nombre)}${s.activo ? '' : ' (retirado)'}` : `Hola, ${esc(firstName(s.nombre))}. Llevas ahorrado`}</p>
         <p class="hero-amount" aria-label="${money(total)}" style="--len:${(nf.format(Math.round(total)).length + 0.6).toFixed(1)}"><span class="cur" aria-hidden="true">$</span><span aria-hidden="true" ${animate ? `data-count="${Math.round(total)}"` : ''}>${animate ? '0' : nf.format(Math.round(total))}</span></p>
         <div class="hero-progress" role="img" aria-label="${sellados} de ${ps.length} meses con aporte">${ps.map(p => `<i class="${mine.some(a => a.periodo === p.key && a.valor > 0) ? 'on' : ''}"></i>`).join('')}</div>
         <p class="hero-note">${total > 0
-          ? `${sellados} de ${ps.length} meses con sello, en ${plural(mine.length, 'aporte', 'aportes')}. ${asAdmin ? 'El ahorro' : 'Tu ahorro'} se entrega el <strong>${fDateLong(db.config.entrega)}</strong>.`
-          : `Aún no hay aportes en este ciclo. Cuando se registre el primero aparecerá aquí con su sello.`}
+          ? `${plural(sellados, 'farol prendido', 'faroles prendidos')} de ${ps.length}, en ${plural(mine.length, 'aporte', 'aportes')}. ${asAdmin ? 'El ahorro' : 'Tu ahorro'} se entrega el <strong>${fDateLong(db.config.entrega)}</strong>.`
+          : `Aún no hay aportes en este ciclo. Cuando se registre el primero se prende su farol.`}
           ${s.intereses ? `<br>Además ${asAdmin ? 'le' : 'te'} corresponden <strong>${money(s.intereses)}</strong> de intereses.` : ''}</p>
       </section>`;
 
@@ -409,8 +454,8 @@
             <button class="btn btn-ink" data-act="new-aporte" data-socio="${id}">Registrar aporte</button>
           </div>
         </div>
-        <div class="band is-inset"><div class="band-in">${hero}</div>${trim}</div>`
-      : `<header class="band"><div class="band-in">
+        <div class="band is-inset">${lucesCortas}<div class="band-in">${hero}</div>${trim}</div>`
+      : `<header class="band">${luces}<div class="band-in">
           <div class="top-row">
             <span class="brand">${esc(db.config.nombre)}</span>
             <span class="row-actions">
@@ -428,12 +473,12 @@
     <section class="libreta ${animate ? 'animate' : ''}" aria-labelledby="lib-h">
       <div class="sheet">
         <div class="sheet-head">
-          <h2 id="lib-h">Tarjeta de ${esc(ps[0].long)} a ${esc(ps[ps.length - 1].long)}</h2>
+          <h2 id="lib-h">Un farol por cada mes, de ${esc(ps[0].long)} a ${esc(ps[ps.length - 1].long)}</h2>
           ${asAdmin ? '<p class="sec-note">Toca un mes para registrar o borrar aportes.</p>' : ''}
         </div>
         <div class="stamp-card ${animate ? 'animate' : ''}" role="list">${card}</div>
       </div>
-      <p class="legend"><span class="lg lg-ok"></span> Pagado <span class="lg lg-miss"></span> Mes pasado sin aporte</p>
+      <p class="legend"><span class="lg lg-ok"></span> Farol prendido: mes pagado <span class="lg lg-miss"></span> Apagado: mes pasado sin aporte</p>
     </section>
 
     <section aria-labelledby="mov-h">
@@ -532,7 +577,7 @@
     const tabs = [['resumen', 'Resumen'], ['aportes', 'Aportes'], ['prestamos', 'Préstamos'], ['socios', 'Socios'], ['actividades', 'Actividades'], ['ajustes', 'Ajustes']];
     const map = { socio: 'socios', prestamo: 'prestamos', actividad: 'actividades' };
     const cur = map[active] || active;
-    return `<header class="band admin-band"><div class="band-in">
+    return `<header class="band admin-band">${luces}<div class="band-in">
       <div class="top-row">
         <span class="brand">${esc(db.config.nombre)} <span class="brand-role">administración</span></span>
         <span class="row-actions">${mode === 'remote'
