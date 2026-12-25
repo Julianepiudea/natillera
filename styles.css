@@ -225,7 +225,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .sheet-head .sec-note { margin: 0; }
 .stamp-card {
   display: grid; grid-template-columns: repeat(4, 1fr);
-  background: repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in srgb, var(--renglon) 55%, transparent) 31px 32px);
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--amarillo) 7%, transparent), transparent 70%);
 }
 @media (min-width: 620px) { .stamp-card { grid-template-columns: repeat(6, 1fr); } }
 .cell {
@@ -246,7 +246,7 @@ button.cell:hover { background: color-mix(in srgb, var(--sello) 7%, transparent)
 }
 .cell.is-now .cell-month { color: var(--tinta); text-decoration: underline 3px var(--amarillo); text-underline-offset: 3px; }
 .cell-stamp {
-  position: absolute; left: 50%; top: 22%; width: 42%; height: 56%; translate: -50% 0;
+  position: absolute; left: 50%; top: 19%; width: 50%; height: 60%; translate: -50% 0;
   color: var(--c); transform: rotate(var(--rot)); transform-origin: 50% 0;
 }
 .cell-amt {
