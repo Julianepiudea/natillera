@@ -1,12 +1,9 @@
-// Datos de conexión del proyecto de Firebase de la natillera.
-// Se copian de: consola de Firebase > Configuración del proyecto > Tus apps > app web > firebaseConfig.
-// No son secretos: Firebase los diseña para ir en la página. Lo que protege los datos son las reglas
-// (firestore.rules), que solo dejan escribir a las cuentas registradas en la colección "admins".
+// Configuración pública de Firebase (no es secreta: la seguridad la dan las reglas de Firestore).
 window.NATILLERA_FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: "AIzaSyDiJVmLcYGyewLueuCCTDWKzYr_-z7oSmo",
+  authDomain: "natillera-8727a.firebaseapp.com",
+  projectId: "natillera-8727a",
+  storageBucket: "natillera-8727a.firebasestorage.app",
+  messagingSenderId: "761253528122",
+  appId: "1:761253528122:web:2cacdac61aaf6f79946b03"
 };
